@@ -43,24 +43,20 @@ const GlobalEnquiryPopup = () => {
     location: "",
   });
 
-  // Show popup after 5 seconds
+  // Show popup only when customer clicks enquiry button
 
-  useEffect(() => {
-    try {
-      if (sessionStorage.getItem(STORAGE_KEY) === "true") {
-        return;
-      }
-    } catch {
-      // Ignore storage errors
-    }
+useEffect(() => {
+  const openEnquiry = () => {
+    setIsSuccess(false);
+    setIsOpen(true);
+  };
 
-    const timer = setTimeout(() => {
-      setIsOpen(true);
-    }, 5000);
+  window.addEventListener("open-enquiry", openEnquiry);
 
-    return () => clearTimeout(timer);
-  }, []);
-
+  return () => {
+    window.removeEventListener("open-enquiry", openEnquiry);
+  };
+}, []);
   // Mobile number validation
 
   const handleNumberInput = (
