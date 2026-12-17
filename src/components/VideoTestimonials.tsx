@@ -72,12 +72,13 @@ const VideoCard = ({ t, onPlay }: { t: typeof TESTIMONIAL_VIDEOS[number]; onPlay
   <div className="bg-card rounded-2xl overflow-hidden shadow-card hover-lift border border-border">
     <div className="relative aspect-[4/5] bg-secondary group cursor-pointer" onClick={onPlay}>
       <video
-        src={t.video}
-        muted
-        playsInline
-        preload="metadata"
-        className="absolute inset-0 w-full h-full object-cover"
-      />
+  src={`${t.video}#t=1`}
+  muted
+  playsInline
+  preload="auto"
+  className="absolute inset-0 w-full h-full object-cover"
+/>
+<div className="absolute inset-0 bg-black/10" />
       <div className="absolute inset-0 bg-gradient-to-t from-secondary/90 via-secondary/30 to-transparent" />
       <div className="absolute inset-0 flex items-center justify-center">
         <div className="w-16 h-16 rounded-full bg-accent/95 flex items-center justify-center shadow-glow group-hover:scale-110 transition-transform">

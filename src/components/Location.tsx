@@ -112,28 +112,34 @@ const Location = () => {
 
           {/* RIGHT — Google Map */}
           <div className="lg:sticky lg:top-24 order-1 lg:order-2">
-            <div className="relative rounded-2xl overflow-hidden shadow-elevated h-[400px] sm:h-[500px] lg:h-[600px]">
+            <div className="relative rounded-2xl overflow-hidden shadow-elevated h-[600px] sm:h-[500px] lg:h-[600px]">
               <iframe
-                title="Sumangali Plotza Location - Redhills, Janapanchatram, Chennai"
-                src="https://www.google.com/maps?q=Janapanchatram+Junction+Redhills+Chennai&output=embed"
-                width="100%"
-                height="100%"
-                style={{ border: 0 }}
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                allowFullScreen
-                className="absolute inset-0"
-              />
+  title="Sathya Elite Properties - Sumangali Plotza Site Location"
+  src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d5058.369483565949!2d80.16363280074201!3d13.272461390064906!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3a527f0060ed0909%3A0xc0c602ab583aa737!2sSathya%20Elite%20Sumagali%20Plotza!5e0!3m2!1sen!2sus!4v1797490691261!5m2!1sen!2sus"
+  width="100%"
+  height="100%"
+  style={{ border: 0 }}
+  loading="lazy"
+  referrerPolicy="strict-origin-when-cross-origin"
+  allowFullScreen
+  className="absolute inset-0 w-full h-full"
+/>
             </div>
             <Button
-              variant="hero"
-              className="w-full mt-4"
-              onClick={() => window.open("https://www.google.com/maps?q=Janapanchatram+Junction+Redhills+Chennai", "_blank")}
-            >
-              <MapPin className="mr-2 h-5 w-5" />
-              Open in Google Maps
-              <ArrowUpRight className="ml-2 h-4 w-4" />
-            </Button>
+  variant="hero"
+  className="w-full mt-4"
+  onClick={() =>
+    window.open(
+      "https://www.google.com/maps?cid=13890802879317780279",
+      "_blank",
+      "noopener,noreferrer"
+    )
+  }
+>
+  <MapPin className="mr-2 h-5 w-5" />
+  Open in Google Maps
+  <ArrowUpRight className="ml-2 h-4 w-4" />
+</Button>
           </div>
         </div>
       </div>

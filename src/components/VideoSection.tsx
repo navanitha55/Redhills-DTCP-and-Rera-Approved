@@ -26,11 +26,21 @@ const VideoSection = () => {
         </div>
 
         <div className="relative max-w-4xl mx-auto rounded-2xl overflow-hidden shadow-elevated">
-          <video ref={videoRef} className="w-full aspect-video object-cover"
-            poster="/videos/promo-video.mp4"
-            onPlay={() => setIsPlaying(true)} onPause={() => setIsPlaying(false)} controls>
-            <source src="/videos/promo-video.mp4" type="video/mp4" />
-          </video>
+         <video
+  ref={videoRef}
+  className="w-full aspect-video object-cover"
+  preload="auto"
+  playsInline
+  controls
+  onPlay={() => setIsPlaying(true)}
+  onPause={() => setIsPlaying(false)}
+  onEnded={() => setIsPlaying(false)}
+>
+  <source
+    src="/videos/promo-video.mp4#t=0.1"
+    type="video/mp4"
+  />
+</video>
           {!isPlaying && (
             <div className="absolute inset-0 flex items-center justify-center bg-secondary/30 cursor-pointer" onClick={togglePlay}>
               <div className="w-20 h-20 bg-accent rounded-full flex items-center justify-center shadow-glow animate-pulse-glow">

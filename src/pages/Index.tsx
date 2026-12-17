@@ -3,7 +3,6 @@ import WhyChooseUs from "@/components/WhyChooseUs";
 import Amenities from "@/components/Amenities";
 import Location from "@/components/Location";
 import VideoSection from "@/components/VideoSection";
-import Testimonials from "@/components/Testimonials";
 import VideoTestimonials from "@/components/VideoTestimonials";
 import Contact from "@/components/Contact";
 import WhatsAppCTA from "@/components/WhatsAppCTA";
@@ -51,7 +50,6 @@ const Index = () => {
       <WhatsAppCTA text="Interested? WhatsApp Us Now" variant="inline" />
 
       <VideoTestimonials />
-      <Testimonials />
 
       {/* Final CTA Section */}
       <section className="section-padding bg-gradient-to-r from-green-600 to-green-700 text-white text-center">
