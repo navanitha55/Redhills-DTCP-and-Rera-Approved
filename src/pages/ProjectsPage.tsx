@@ -450,339 +450,1191 @@ const QuotationCard = ({ plot }: { plot: PlotData }) => {
 };
 
 /* ---- Site Visit Form ---- */
+
+/* ---- Site Visit Form ---- */
+
 interface SiteVisitFormProps {
   plotNo: string;
   onSuccess: () => void;
 }
 
-const SiteVisitForm = ({ plotNo, onSuccess }: SiteVisitFormProps) => {
+const SiteVisitForm = ({
+  plotNo,
+  onSuccess,
+}: SiteVisitFormProps) => {
   const { toast } = useToast();
+
   const [date, setDate] = useState<Date>();
   const [timeSlot, setTimeSlot] = useState("");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
 
-  const slots = ["Morning (9AM–12PM)", "Afternoon (12PM–3PM)", "Evening (3PM–6PM)"];
+  const slots = [
+    "Morning (9AM–12PM)",
+    "Afternoon (12PM–3PM)",
+    "Evening (3PM–6PM)",
+  ];
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !phone.trim() || phone.length < 10 || !date || !timeSlot) {
-      toast({ title: "Please fill all fields", variant: "destructive" });
+
+    if (
+      !name.trim() ||
+      !/^[0-9]{10}$/.test(phone) ||
+      !date ||
+      !timeSlot
+    ) {
+      toast({
+        title: "Please fill all fields correctly",
+        variant: "destructive",
+      });
       return;
     }
-    setSubmitting(true);
-    try {
-      const dayName = date.toLocaleDateString("en-US", { weekday: "long" });
-      const payload = {
-        plotNumber: plotNo, name: name.trim(), phone: phone.trim(),
-        date: format(date, "dd/MM/yyyy"), day: dayName, time: timeSlot,
-      };
-      await fetch(SITE_VISIT_SHEET_URL, {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload), mode: "no-cors",
-      });
-      setSuccess(true);
-    } catch {
-      toast({ title: "Submission failed. Please try again.", variant: "destructive" });
-    } finally {
-      setSubmitting(false);
-    }
+
+    const dayName = date.toLocaleDateString(
+      "en-US",
+      { weekday: "long" }
+    );
+
+    const message = `🏡 *PLOTZA REDHILLS - SITE VISIT REQUEST*
+
+*Name:* ${name.trim()}
+*Mobile:* ${phone}
+*Plot No:* ${plotNo}
+*Date:* ${format(date, "dd/MM/yyyy")} (${dayName})
+*Time Slot:* ${timeSlot}
+*Source:* Website`;
+
+    const whatsappURL =
+      `https://wa.me/919962619121?text=${encodeURIComponent(message)}`;
+
+    window.open(
+      whatsappURL,
+      "_blank",
+      "noopener,noreferrer"
+    );
+
+    setSuccess(true);
+
+    toast({
+      title: "Continue on WhatsApp",
+      description:
+        "Please click Send to complete your site visit request.",
+    });
   };
 
   if (success) {
     return (
       <div className="text-center py-6 space-y-4">
+
         <CheckCircle className="h-12 w-12 text-emerald-500 mx-auto" />
-        <h3 className="font-serif text-lg font-bold text-primary">Your Data Submitted Successfully.</h3>
-        <p className="text-muted-foreground">Our Sales Team Will Contact You Shortly</p>
+
+        <h3 className="font-serif text-lg font-bold text-primary">
+          Continue on WhatsApp
+        </h3>
+
+        <p className="text-muted-foreground">
+          Please click Send in WhatsApp to complete
+          your site visit request.
+        </p>
+
         <OfferBanner compact />
-        <Button variant="outline" onClick={onSuccess}>Close</Button>
+
+        <Button
+          variant="outline"
+          className="w-full"
+          onClick={() => setSuccess(false)}
+        >
+          Back to Form
+        </Button>
+
+        <Button
+          variant="outline"
+          className="w-full"
+          onClick={onSuccess}
+        >
+          Close
+        </Button>
+
       </div>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form
+      onSubmit={handleSubmit}
+      className="space-y-4"
+    >
+
+      {/* Plot Number */}
+
       <div>
-        <label className="block text-sm font-medium mb-1.5">Plot Number</label>
-        <Input value={plotNo} disabled className="bg-muted/50" />
+        <label className="block text-sm font-medium mb-1.5">
+          Plot Number
+        </label>
+
+        <Input
+          value={plotNo}
+          disabled
+          className="bg-muted/50"
+        />
       </div>
+
+      {/* Customer Name */}
+
       <div>
-        <label className="block text-sm font-medium mb-1.5">Name *</label>
-        <Input value={name} onChange={e => setName(e.target.value)} placeholder="Your full name" required />
+        <label className="block text-sm font-medium mb-1.5">
+          Name *
+        </label>
+
+        <Input
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="Your full name"
+          maxLength={100}
+          required
+        />
       </div>
+
+      {/* Mobile Number */}
+
       <div>
-        <label className="block text-sm font-medium mb-1.5">Phone Number *</label>
-        <Input type="tel" value={phone} onChange={e => setPhone(e.target.value.replace(/[^0-9]/g, ""))} placeholder="10-digit number" maxLength={10} inputMode="numeric" required />
+        <label className="block text-sm font-medium mb-1.5">
+          Phone Number *
+        </label>
+
+        <Input
+          type="tel"
+          value={phone}
+          onChange={(e) =>
+            setPhone(
+              e.target.value
+                .replace(/[^0-9]/g, "")
+                .slice(0, 10)
+            )
+          }
+          placeholder="10-digit number"
+          maxLength={10}
+          inputMode="numeric"
+          required
+        />
       </div>
+
+      {/* Date Picker */}
+
       <div>
-        <label className="block text-sm font-medium mb-1.5">Select Date *</label>
+        <label className="block text-sm font-medium mb-1.5">
+          Select Date *
+        </label>
+
         <Popover>
           <PopoverTrigger asChild>
-            <Button variant="outline" className={cn("w-full justify-start text-left font-normal", !date && "text-muted-foreground")}>
+
+            <Button
+              type="button"
+              variant="outline"
+              className={cn(
+                "w-full justify-start text-left font-normal",
+                !date && "text-muted-foreground"
+              )}
+            >
+
               <CalendarIcon className="mr-2 h-4 w-4" />
-              {date ? (<>{format(date, "PPP")} <span className="ml-1 text-accent font-semibold">({date.toLocaleDateString("en-US", { weekday: "long" })})</span></>) : "Pick a date"}
+
+              {date ? (
+                <>
+                  {format(date, "PPP")}
+
+                  <span className="ml-1 text-accent font-semibold">
+                    (
+                    {date.toLocaleDateString(
+                      "en-US",
+                      { weekday: "long" }
+                    )}
+                    )
+                  </span>
+                </>
+              ) : (
+                "Pick a date"
+              )}
+
             </Button>
+
           </PopoverTrigger>
-          <PopoverContent className="w-auto p-0" align="start">
-            <Calendar mode="single" selected={date} onSelect={setDate} disabled={(d) => d < new Date()} initialFocus className="p-3 pointer-events-auto" />
+
+          <PopoverContent
+            className="w-auto p-0"
+            align="start"
+          >
+
+            <Calendar
+              mode="single"
+              selected={date}
+              onSelect={setDate}
+              disabled={(d) => {
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                return d < today;
+              }}
+              initialFocus
+              className="p-3 pointer-events-auto"
+            />
+
           </PopoverContent>
         </Popover>
       </div>
+
+      {/* Time Slot */}
+
       <div>
-        <label className="block text-sm font-medium mb-1.5">Time Slot *</label>
+        <label className="block text-sm font-medium mb-1.5">
+          Time Slot *
+        </label>
+
         <div className="grid grid-cols-3 gap-2">
-          {slots.map(slot => (
-            <button key={slot} type="button" onClick={() => setTimeSlot(slot)}
-              className={cn("p-2 rounded-lg border text-xs font-medium transition-all",
-                timeSlot === slot ? "bg-primary text-primary-foreground border-primary" : "bg-card border-border hover:border-primary/50"
-              )}>
-              <Clock className="h-3 w-3 mx-auto mb-1" />{slot.split(" ")[0]}
+
+          {slots.map((slot) => (
+
+            <button
+              key={slot}
+              type="button"
+              onClick={() => setTimeSlot(slot)}
+              className={cn(
+                "p-2 rounded-lg border text-xs font-medium transition-all",
+                timeSlot === slot
+                  ? "bg-primary text-primary-foreground border-primary"
+                  : "bg-card border-border hover:border-primary/50"
+              )}
+            >
+
+              <Clock className="h-3 w-3 mx-auto mb-1" />
+
+              {slot.split(" ")[0]}
+
             </button>
+
           ))}
+
         </div>
       </div>
-      <Button type="submit" variant="hero" className="w-full" disabled={submitting}>
-        {submitting ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Submitting...</> : "Confirm Site Visit"}
+
+      {/* Confirm Site Visit */}
+
+      <Button
+        type="submit"
+        variant="hero"
+        className="w-full"
+      >
+        Confirm Site Visit
       </Button>
+
+      <p className="text-xs text-center text-muted-foreground">
+        Your site visit details will open in WhatsApp.
+        Please click Send to complete your request.
+      </p>
+
     </form>
   );
 };
 
+
+
 /* ---- Book Now Form ---- */
+
 interface BookNowFormProps {
   plot: PlotData;
   onSuccess: (name: string, phone: string) => void;
 }
 
-const BookNowForm = ({ plot, onSuccess }: BookNowFormProps) => {
+const BookNowForm = ({
+  plot,
+  onSuccess,
+}: BookNowFormProps) => {
   const { toast } = useToast();
+
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [screenshot, setScreenshot] = useState<File | null>(null);
-  const [screenshotPreview, setScreenshotPreview] = useState<string | null>(null);
+  const [screenshotPreview, setScreenshotPreview] =
+    useState<string | null>(null);
+
   const [submitting, setSubmitting] = useState(false);
   const [paidAmount, setPaidAmount] = useState("");
+  const [receiptFile, setReceiptFile] =
+    useState<File | null>(null);
+
+  const [receiptDate, setReceiptDate] = useState("");
+  const [isReady, setIsReady] = useState(false);
+
+  const WHATSAPP_NUMBER = "919962619121";
 
   const totalAmount = plot.totalAmount;
-  const paidNum = parseInt(paidAmount) || 0;
-  const remainingAmount = Math.max(0, ONLINE_ADVANCE - paidNum);
+  const paidNum = Number(paidAmount) || 0;
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const remainingAmount = Math.max(
+    0,
+    ONLINE_ADVANCE - paidNum
+  );
+
+  const landBalance = Math.max(
+    0,
+    totalAmount - paidNum
+  );
+
+  const money = (amount: number) =>
+    `₹${amount.toLocaleString("en-IN")}`;
+
+  /* Payment Screenshot Upload */
+
+  const handleFileChange = (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
     const file = e.target.files?.[0];
-    if (file) {
-      setScreenshot(file);
-      const reader = new FileReader();
-      reader.onloadend = () => setScreenshotPreview(reader.result as string);
-      reader.readAsDataURL(file);
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      toast({
+        title: "Please select an image",
+        variant: "destructive",
+      });
+      return;
     }
+
+    setScreenshot(file);
+
+    const reader = new FileReader();
+
+    reader.onloadend = () => {
+      setScreenshotPreview(reader.result as string);
+    };
+
+    reader.readAsDataURL(file);
   };
 
-  const loadImageAsBase64 = (): Promise<string> => {
-    return new Promise((resolve) => {
-      const img = new Image();
-      img.crossOrigin = "anonymous";
+  /* Generate PNG Receipt */
+
+  const generateReceiptImage = async (
+    dateText: string
+  ): Promise<File> => {
+
+    const canvas = document.createElement("canvas");
+
+    canvas.width = 900;
+    canvas.height = 1100;
+
+    const ctx = canvas.getContext("2d");
+
+    if (!ctx) {
+      throw new Error("Unable to generate receipt");
+    }
+
+    // Background
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, 900, 1100);
+
+    // Header
+
+    ctx.fillStyle = "#a61919";
+    ctx.fillRect(0, 0, 900, 235);
+
+    // Company Logo
+
+    const img = new Image();
+
+    await new Promise<void>((resolve) => {
       img.onload = () => {
-        const canvas = document.createElement("canvas");
-        canvas.width = img.width;
-        canvas.height = img.height;
-        const ctx = canvas.getContext("2d");
-        ctx?.drawImage(img, 0, 0);
-        resolve(canvas.toDataURL("image/jpeg"));
+        const scale = Math.min(
+          160 / img.width,
+          90 / img.height
+        );
+
+        const w = img.width * scale;
+        const h = img.height * scale;
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(355, 15, 190, 105);
+
+        ctx.drawImage(
+          img,
+          450 - w / 2,
+          67 - h / 2,
+          w,
+          h
+        );
+
+        resolve();
       };
-      img.onerror = () => resolve("");
+
+      img.onerror = () => resolve();
       img.src = companyLogo;
+    });
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#ffffff";
+
+    ctx.font = "bold 32px Arial";
+
+    ctx.fillText(
+      "SATHYA ELITE PROPERTIES",
+      450,
+      155
+    );
+
+    ctx.font = "24px Arial";
+
+    ctx.fillText(
+      "PLOTZA - REDHILLS",
+      450,
+      190
+    );
+
+    ctx.font = "bold 18px Arial";
+
+    ctx.fillText(
+      "PROVISIONAL BOOKING RECEIPT",
+      450,
+      218
+    );
+
+    // Amount Box
+
+    ctx.fillStyle = "#f0fdf4";
+    ctx.fillRect(45, 260, 810, 170);
+
+    ctx.fillStyle = "#64748b";
+    ctx.font = "23px Arial";
+
+    ctx.fillText(
+      "Customer Reported Payment",
+      450,
+      300
+    );
+
+    ctx.fillStyle = "#15803d";
+    ctx.font = "bold 60px Arial";
+
+    ctx.fillText(
+      money(paidNum),
+      450,
+      365
+    );
+
+    ctx.fillStyle = "#b45309";
+    ctx.font = "bold 22px Arial";
+
+    ctx.fillText(
+      "VERIFICATION PENDING",
+      450,
+      405
+    );
+
+    // Customer Details
+
+    const rows = [
+      ["Customer Name", name.trim()],
+      ["Mobile Number", phone.trim()],
+      ["Plot Number", plot.plotNo],
+      ["Plot Size", `${plot.area} Sq.ft`],
+      ["Receipt Date", dateText],
+      ["Booking Type", "Online"],
+      ["Minimum Advance", money(ONLINE_ADVANCE)],
+      ["Reported Amount Paid", money(paidNum)],
+      ["Advance Balance", money(remainingAmount)],
+      ["Land Balance (Approx.)", money(landBalance)],
+    ];
+
+    let y = 480;
+
+    rows.forEach(([label, value]) => {
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#64748b";
+      ctx.font = "22px Arial";
+
+      ctx.fillText(label, 55, y, 340);
+
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#111827";
+      ctx.font = "bold 22px Arial";
+
+      ctx.fillText(
+        String(value),
+        845,
+        y,
+        430
+      );
+
+      ctx.strokeStyle = "#e5e7eb";
+      ctx.beginPath();
+      ctx.moveTo(55, y + 15);
+      ctx.lineTo(845, y + 15);
+      ctx.stroke();
+
+      y += 47;
+    });
+
+    // Footer
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#b45309";
+    ctx.font = "bold 20px Arial";
+
+    ctx.fillText(
+      "Payment and booking are subject to verification.",
+      450,
+      985
+    );
+
+    ctx.fillStyle = "#64748b";
+    ctx.font = "18px Arial";
+
+    ctx.fillText(
+      "This is not proof of verified payment.",
+      450,
+      1018
+    );
+
+    ctx.fillText(
+      "Contact: +91 9962619121",
+      450,
+      1055
+    );
+
+    return new Promise<File>((resolve, reject) => {
+      canvas.toBlob((blob) => {
+        if (!blob) {
+          reject(new Error("Receipt generation failed"));
+          return;
+        }
+
+        resolve(
+          new File(
+            [blob],
+            `Plotza_Receipt_${plot.plotNo}.png`,
+            { type: "image/png" }
+          )
+        );
+      }, "image/png");
     });
   };
 
-  const generateReceipt = async () => {
+  /* Download PNG Receipt */
+
+  const downloadImage = (file: File) => {
+    const url = URL.createObjectURL(file);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = file.name;
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => {
+      URL.revokeObjectURL(url);
+    }, 1000);
+  };
+
+  /* Download PDF Receipt */
+
+  const downloadPDF = async (file: File) => {
+    const imageData = await new Promise<string>(
+      (resolve, reject) => {
+        const reader = new FileReader();
+
+        reader.onload = () =>
+          resolve(reader.result as string);
+
+        reader.onerror = reject;
+
+        reader.readAsDataURL(file);
+      }
+    );
+
     const doc = new jsPDF();
-    const now = new Date();
 
-    // Try to add logo
-    const logoData = await loadImageAsBase64();
-    if (logoData) {
-      doc.addImage(logoData, "JPEG", 75, 8, 60, 30);
-    }
+    doc.addImage(
+      imageData,
+      "PNG",
+      10,
+      10,
+      190,
+      232.22
+    );
 
-    // Company Name
-    doc.setFontSize(16);
-    doc.setFont("helvetica", "bold");
-    doc.setTextColor(0, 77, 36);
-    doc.text("SATHYA ELITE PROPERTIES", 105, 45, { align: "center" });
-    doc.setFontSize(9);
-    doc.setFont("helvetica", "normal");
-    doc.setTextColor(100, 100, 100);
-    doc.text("Your Property Our Priority", 105, 51, { align: "center" });
-    doc.text("ISO 9001:2015 | RERA No: TN/AGENT/0203/2025", 105, 56, { align: "center" });
-
-    // Divider
-    doc.setDrawColor(212, 175, 55);
-    doc.setLineWidth(1);
-    doc.line(20, 60, 190, 60);
-
-    // Title
-    doc.setFontSize(14);
-    doc.setFont("helvetica", "bold");
-    doc.setTextColor(0, 77, 36);
-    doc.text("PAYMENT RECEIPT", 105, 70, { align: "center" });
-
-    // Receipt Details
-    doc.setTextColor(0, 0, 0);
-    doc.setFontSize(11);
-    let y = 82;
-    const addRow = (label: string, value: string) => {
-      doc.setFont("helvetica", "bold");
-      doc.text(label, 25, y);
-      doc.setFont("helvetica", "normal");
-      doc.text(`: ${value}`, 90, y);
-      y += 9;
-    };
-
-    addRow("Customer Name", name.trim());
-    addRow("Phone Number", phone.trim());
-    addRow("Plot Number", plot.plotNo);
-    addRow("Project Name", "Sumangali Plotza Phase 1");
-    addRow("Payment Date", format(now, "dd/MM/yyyy"));
-    addRow("Total Amount", `Rs. ${totalAmount.toLocaleString("en-IN")}`);
-    addRow("Booking Type", "Online");
-    addRow("Advance Amount", `Rs. ${ONLINE_ADVANCE.toLocaleString("en-IN")}`);
-    addRow("Amount Paid", `Rs. ${paidNum.toLocaleString("en-IN")}`);
-    addRow("Remaining Balance", `Rs. ${remainingAmount.toLocaleString("en-IN")}`);
-
-    // Offer box in PDF
-    y += 5;
-    doc.setFillColor(255, 248, 220);
-    doc.setDrawColor(212, 175, 55);
-    doc.setLineWidth(0.5);
-    doc.roundedRect(25, y, 160, 22, 3, 3, "FD");
-    doc.setTextColor(180, 130, 0);
-    doc.setFontSize(9);
-    doc.setFont("helvetica", "bold");
-    doc.text("SPECIAL BOOKING OFFER", 105, y + 7, { align: "center" });
-    doc.setFontSize(8);
-    doc.setFont("helvetica", "normal");
-    doc.text("Online Booking: Min Advance Rs. 25,000  |  Direct Office: Min Advance Rs. 1,00,000", 105, y + 14, { align: "center" });
-    y += 22;
-
-    // Status bar
-    y += 5;
-    doc.setFillColor(255, 165, 0);
-    doc.roundedRect(25, y, 160, 14, 3, 3, "F");
-    doc.setTextColor(255, 255, 255);
-    doc.setFontSize(11);
-    doc.setFont("helvetica", "bold");
-    doc.text("Payment Status: Under Verification", 105, y + 9, { align: "center" });
-
-    // Footer
-    y += 28;
-    doc.setTextColor(100, 100, 100);
-    doc.setFontSize(8);
-    doc.setFont("helvetica", "normal");
-    doc.text("This is a system-generated receipt. Payment is subject to verification.", 105, y, { align: "center" });
-    doc.text("Sathya Elite Properties Pvt Ltd | Contact: +91 XXXXXXXXXX", 105, y + 5, { align: "center" });
-
-    doc.save(`Receipt_${plot.plotNo}_${format(now, "ddMMyyyy")}.pdf`);
+    doc.save(
+      `Plotza_Receipt_${plot.plotNo}.pdf`
+    );
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  /* WhatsApp Message */
+
+  const getWhatsAppMessage = () => {
+    return `🏡 *PLOTZA REDHILLS - BOOKING REQUEST*
+
+*Name:* ${name.trim()}
+*Mobile:* ${phone.trim()}
+*Plot No:* ${plot.plotNo}
+*Area:* ${plot.area} Sq.ft
+*Amount Paid (Reported):* ${money(paidNum)}
+*Receipt Date:* ${receiptDate}
+*Payment Status:* Verification Pending
+*Source:* Website
+
+Payment screenshot and receipt will be shared separately.`;
+  };
+
+  /* Open WhatsApp */
+
+  const openWhatsApp = () => {
+    const message = getWhatsAppMessage();
+
+    const whatsappURL =
+      `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+
+    window.open(
+      whatsappURL,
+      "_blank",
+      "noopener,noreferrer"
+    );
+  };
+
+  /* Share Receipt and Screenshot */
+
+  const sharePaymentFiles = async () => {
+    if (!receiptFile || !screenshot) return;
+
+    const files = [
+      receiptFile,
+      screenshot,
+    ];
+
+    try {
+      if (
+        navigator.share &&
+        navigator.canShare &&
+        navigator.canShare({ files })
+      ) {
+        await navigator.share({
+          files,
+          title: "Plotza Booking Request",
+          text: getWhatsAppMessage(),
+        });
+      } else {
+        downloadImage(receiptFile);
+
+        toast({
+          title: "Manual sharing required",
+          description:
+            "Open WhatsApp and attach the receipt and original payment screenshot.",
+        });
+      }
+    } catch (error) {
+      if (
+        error instanceof Error &&
+        error.name === "AbortError"
+      ) {
+        return;
+      }
+
+      toast({
+        title: "Unable to share files",
+        description:
+          "Please attach the receipt and screenshot manually in WhatsApp.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  /* Submit Booking Request */
+
+  const handleSubmit = async (
+    e: React.FormEvent
+  ) => {
     e.preventDefault();
-    if (!name.trim() || !phone.trim() || phone.length < 10) {
-      toast({ title: "Please fill Name and Phone", variant: "destructive" });
+
+    if (
+      !name.trim() ||
+      !/^[0-9]{10}$/.test(phone)
+    ) {
+      toast({
+        title: "Enter a valid name and mobile number",
+        variant: "destructive",
+      });
+
       return;
     }
+
     if (!screenshot) {
-      toast({ title: "Please upload payment screenshot", variant: "destructive" });
+      toast({
+        title: "Please upload payment screenshot",
+        variant: "destructive",
+      });
+
       return;
     }
-    if (!paidAmount || paidNum <= 0) {
-      toast({ title: "Please enter paid amount", variant: "destructive" });
+
+    if (
+      !Number.isSafeInteger(paidNum) ||
+      paidNum <= 0 ||
+      paidNum > totalAmount
+    ) {
+      toast({
+        title: "Please enter a valid paid amount",
+        variant: "destructive",
+      });
+
       return;
     }
+
     setSubmitting(true);
-    await generateReceipt();
-    await new Promise(r => setTimeout(r, 500));
-    setSubmitting(false);
-    onSuccess(name.trim(), phone.trim());
+
+    try {
+      const dateText = format(
+        new Date(),
+        "dd/MM/yyyy"
+      );
+
+      setReceiptDate(dateText);
+
+      const file = await generateReceiptImage(
+        dateText
+      );
+
+      setReceiptFile(file);
+
+      await downloadPDF(file);
+
+      setIsReady(true);
+
+      toast({
+        title: "Provisional receipt generated",
+        description:
+          "Send your booking details and payment screenshot through WhatsApp.",
+      });
+
+    } catch {
+      toast({
+        title: "Receipt generation failed",
+        description: "Please try again.",
+        variant: "destructive",
+      });
+
+    } finally {
+      setSubmitting(false);
+    }
   };
+
+  /* Receipt Ready Screen */
+
+  if (isReady && receiptFile) {
+    return (
+      <div className="space-y-4">
+
+        <div className="text-center space-y-2">
+
+          <CheckCircle className="h-12 w-12 text-emerald-500 mx-auto" />
+
+          <h3 className="text-xl font-bold text-primary">
+            Booking Request Ready
+          </h3>
+
+          <p className="text-sm text-muted-foreground">
+            Your provisional receipt has been generated.
+            Send your details and payment screenshot
+            to our WhatsApp number.
+          </p>
+
+        </div>
+
+        {/* Payment Summary Card */}
+
+        <div className="border rounded-xl overflow-hidden">
+
+          <div className="bg-primary text-primary-foreground p-4 text-center">
+
+            <h3 className="font-bold">
+              SATHYA ELITE PROPERTIES
+            </h3>
+
+            <p className="text-sm">
+              PLOTZA - REDHILLS
+            </p>
+
+            <p className="text-xs mt-1">
+              PROVISIONAL BOOKING RECEIPT
+            </p>
+
+          </div>
+
+          <div className="p-4 space-y-3">
+
+            <div className="text-center bg-emerald-50 rounded-lg p-4">
+
+              <p className="text-xs text-gray-600">
+                Customer Reported Payment
+              </p>
+
+              <p className="text-3xl font-bold text-emerald-600">
+                {money(paidNum)}
+              </p>
+
+              <p className="text-xs font-semibold text-amber-600 mt-2">
+                VERIFICATION PENDING
+              </p>
+
+            </div>
+
+            <div className="flex justify-between text-sm">
+              <span>Name</span>
+              <strong>{name}</strong>
+            </div>
+
+            <div className="flex justify-between text-sm">
+              <span>Mobile</span>
+              <strong>{phone}</strong>
+            </div>
+
+            <div className="flex justify-between text-sm">
+              <span>Plot Number</span>
+              <strong>{plot.plotNo}</strong>
+            </div>
+
+            <div className="flex justify-between text-sm">
+              <span>Plot Size</span>
+              <strong>{plot.area} Sq.ft</strong>
+            </div>
+
+            <div className="flex justify-between text-sm">
+              <span>Receipt Date</span>
+              <strong>{receiptDate}</strong>
+            </div>
+
+          </div>
+        </div>
+
+        {/* Step 1: WhatsApp Details */}
+
+        <Button
+          type="button"
+          onClick={openWhatsApp}
+          className="w-full h-12 bg-[#25D366] hover:bg-[#1DA851] text-white"
+        >
+          1. Send Booking Details on WhatsApp
+        </Button>
+
+        {/* Step 2: Share Images */}
+
+        <Button
+          type="button"
+          onClick={sharePaymentFiles}
+          className="w-full h-12 bg-[#128C7E] hover:bg-[#075E54] text-white"
+        >
+          2. Share Receipt & Payment Screenshot
+        </Button>
+
+        <p className="text-xs text-center text-muted-foreground">
+          Select WhatsApp and send both images to
+          +91 9962619121. If sharing is unavailable,
+          attach both images manually.
+        </p>
+
+        {/* Download Image */}
+
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full"
+          onClick={() => downloadImage(receiptFile)}
+        >
+          Download Receipt Image (PNG)
+        </Button>
+
+        {/* Download PDF Again */}
+
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full"
+          onClick={() => {
+            downloadPDF(receiptFile).catch(() => {
+              toast({
+                title: "PDF download failed",
+                variant: "destructive",
+              });
+            });
+          }}
+        >
+          Download Receipt PDF
+        </Button>
+
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full"
+          onClick={() => setIsReady(false)}
+        >
+          Edit Booking Details
+        </Button>
+
+        <p className="text-xs text-center text-muted-foreground">
+          Payment and plot booking will be confirmed
+          only after verification by our team.
+        </p>
+
+      </div>
+    );
+  }
+
+  /* Booking Form */
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      {/* Offer Banner */}
+    <form
+      onSubmit={handleSubmit}
+      className="space-y-4"
+    >
+
       <OfferBanner compact />
 
-      {/* Payment Info */}
+      {/* Payment Information */}
+
       <div className="bg-muted/50 rounded-xl p-4 text-center space-y-2">
-        <p className="text-sm font-medium text-foreground">Online Booking — Minimum Advance</p>
-        <p className="text-3xl font-bold text-accent">₹{ONLINE_ADVANCE.toLocaleString("en-IN")}</p>
-        <p className="text-xs text-muted-foreground">{plot.plotNo} — {plot.area} sq.ft | Total: ₹{totalAmount.toLocaleString("en-IN")}</p>
+
+        <p className="text-sm font-medium text-foreground">
+          Online Booking — Minimum Advance
+        </p>
+
+        <p className="text-3xl font-bold text-accent">
+          {money(ONLINE_ADVANCE)}
+        </p>
+
+        <p className="text-xs text-muted-foreground">
+          {plot.plotNo} — {plot.area} sq.ft |
+          Total: {money(totalAmount)}
+        </p>
+
       </div>
 
-      {/* QR Code */}
+      {/* Existing QR Code */}
+
       <div className="text-center space-y-2">
-        <p className="text-sm font-semibold text-foreground">Scan QR to Pay via UPI</p>
-        <img src={paymentQR} alt="UPI QR Code" className="w-48 h-48 mx-auto rounded-xl border-2 border-accent/30 object-contain bg-white p-2" />
-        <p className="text-xs text-muted-foreground">After payment, upload screenshot below</p>
+
+        <p className="text-sm font-semibold text-foreground">
+          Scan QR to Pay via UPI
+        </p>
+
+        <img
+          src={paymentQR}
+          alt="UPI QR Code"
+          className="w-48 h-48 mx-auto rounded-xl border-2 border-accent/30 object-contain bg-white p-2"
+        />
+
+        <p className="text-xs text-muted-foreground">
+          After payment, upload screenshot below
+        </p>
+
       </div>
 
       {/* Name */}
+
       <div>
-        <label className="block text-sm font-medium mb-1.5">Your Name *</label>
-        <Input value={name} onChange={e => setName(e.target.value)} placeholder="Full name" required />
+
+        <label className="block text-sm font-medium mb-1.5">
+          Your Name *
+        </label>
+
+        <Input
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="Full name"
+          maxLength={100}
+          required
+        />
+
       </div>
 
-      {/* Phone */}
+      {/* Mobile Number */}
+
       <div>
-        <label className="block text-sm font-medium mb-1.5">Phone Number *</label>
-        <Input type="tel" value={phone} onChange={e => setPhone(e.target.value.replace(/[^0-9]/g, ""))} placeholder="10-digit number" maxLength={10} inputMode="numeric" required />
+
+        <label className="block text-sm font-medium mb-1.5">
+          Phone Number *
+        </label>
+
+        <Input
+          type="tel"
+          value={phone}
+          onChange={(e) =>
+            setPhone(
+              e.target.value
+                .replace(/[^0-9]/g, "")
+                .slice(0, 10)
+            )
+          }
+          placeholder="10-digit number"
+          maxLength={10}
+          inputMode="numeric"
+          required
+        />
+
       </div>
 
-      {/* Screenshot Upload */}
+      {/* Payment Screenshot */}
+
       <div>
-        <label className="block text-sm font-medium mb-1.5">Payment Screenshot * (Required)</label>
+
+        <label className="block text-sm font-medium mb-1.5">
+          Payment Screenshot * (Required)
+        </label>
+
         <label className="flex flex-col items-center justify-center border-2 border-dashed border-border rounded-xl p-4 cursor-pointer hover:border-accent/50 transition-colors bg-muted/30">
-          <input type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
+
+          <input
+            type="file"
+            accept="image/*"
+            onChange={handleFileChange}
+            className="hidden"
+          />
+
           {screenshotPreview ? (
-            <img src={screenshotPreview} alt="Payment screenshot" className="max-h-40 rounded-lg object-contain" />
+
+            <div className="text-center space-y-2">
+
+              <img
+                src={screenshotPreview}
+                alt="Payment screenshot"
+                className="max-h-40 rounded-lg object-contain mx-auto"
+              />
+
+              <p className="text-xs text-emerald-600 font-medium">
+                Screenshot selected
+              </p>
+
+              <p className="text-xs text-muted-foreground">
+                Tap to change screenshot
+              </p>
+
+            </div>
+
           ) : (
+
             <>
               <Upload className="h-8 w-8 text-muted-foreground mb-2" />
-              <span className="text-sm text-muted-foreground">Tap to upload screenshot</span>
+
+              <span className="text-sm text-muted-foreground">
+                Tap to upload screenshot
+              </span>
             </>
+
           )}
+
         </label>
+
       </div>
 
-      {/* Paid Amount */}
+      {/* Amount Paid */}
+
       <div>
-        <label className="block text-sm font-medium mb-1.5">Amount Paid *</label>
-        <Input type="text" value={paidAmount} onChange={e => setPaidAmount(e.target.value.replace(/[^0-9]/g, ""))} placeholder="Enter paid amount" inputMode="numeric" required />
+
+        <label className="block text-sm font-medium mb-1.5">
+          Amount Paid *
+        </label>
+
+        <Input
+          type="text"
+          value={paidAmount}
+          onChange={(e) =>
+            setPaidAmount(
+              e.target.value.replace(/[^0-9]/g, "")
+            )
+          }
+          placeholder="Enter paid amount"
+          inputMode="numeric"
+          maxLength={10}
+          required
+        />
+
       </div>
 
       {/* Payment Summary */}
+
       {paidNum > 0 && (
+
         <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-2">
-          <h4 className="text-sm font-semibold text-emerald-700">Payment Summary</h4>
-          <div className="flex justify-between text-sm"><span className="text-muted-foreground">Booking Type</span><span className="font-semibold text-accent">Online</span></div>
-          <div className="flex justify-between text-sm"><span className="text-muted-foreground">Advance Amount</span><span className="font-semibold">₹{ONLINE_ADVANCE.toLocaleString("en-IN")}</span></div>
-          <div className="flex justify-between text-sm"><span className="text-muted-foreground">Paid Amount</span><span className="font-semibold text-emerald-600">₹{paidNum.toLocaleString("en-IN")}</span></div>
-          <div className="flex justify-between text-sm border-t border-emerald-200 pt-2"><span className="font-semibold text-foreground">Remaining Amount</span><span className="font-bold text-red-500">₹{remainingAmount.toLocaleString("en-IN")}</span></div>
+
+          <h4 className="text-sm font-semibold text-emerald-700">
+            Payment Summary
+          </h4>
+
+          <div className="flex justify-between text-sm text-gray-700">
+            <span>Booking Type</span>
+            <strong>Online</strong>
+          </div>
+
+          <div className="flex justify-between text-sm text-gray-700">
+            <span>Minimum Advance</span>
+            <strong>{money(ONLINE_ADVANCE)}</strong>
+          </div>
+
+          <div className="flex justify-between text-sm text-gray-700">
+            <span>Reported Amount Paid</span>
+            <strong className="text-emerald-600">
+              {money(paidNum)}
+            </strong>
+          </div>
+
+          <div className="flex justify-between text-sm border-t border-emerald-200 pt-2 text-gray-700">
+            <span>Advance Balance</span>
+            <strong className="text-red-500">
+              {money(remainingAmount)}
+            </strong>
+          </div>
+
+          <p className="text-xs text-amber-600 text-center">
+            Payment verification pending
+          </p>
+
         </div>
+
       )}
 
-      <Button type="submit" variant="hero" className="w-full" disabled={submitting}>
+      {/* Submit Button */}
+
+      <Button
+        type="submit"
+        variant="hero"
+        className="w-full"
+        disabled={submitting}
+      >
+
         {submitting ? (
-          <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Processing...</>
+
+          <>
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            Generating Receipt...
+          </>
+
         ) : (
-          <><FileText className="mr-2 h-4 w-4" /> Submit & Download Receipt</>
+
+          <>
+            <FileText className="mr-2 h-4 w-4" />
+            Submit & Download Receipt
+          </>
+
         )}
+
       </Button>
 
       <p className="text-[10px] text-muted-foreground text-center">
-        After submission, your plot will be held for 48 hours while we verify payment. A downloadable receipt will be generated automatically.
+        A provisional receipt will be generated.
+        Share your payment screenshot and booking details
+        through WhatsApp for verification.
       </p>
+
     </form>
   );
 };

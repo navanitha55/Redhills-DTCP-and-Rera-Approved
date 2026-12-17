@@ -1,8 +1,8 @@
+
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import {
   Dialog,
   DialogContent,
@@ -10,78 +10,76 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { User, Phone, MapPin, UserCheck, Mail, MessageSquare, CheckCircle, Loader2, X, Send } from "lucide-react";
+import {
+  User,
+  Phone,
+  MapPin,
+  CheckCircle,
+  X,
+  Send,
+} from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import logo from "@/assets/logo.jpg";
-import { trackFormSubmitSuccess } from "@/lib/tracking";
 
-const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby6ihmeIGUSXt9CGod-Gm1Hh3lFsj2OJd2U5BE3qXkN-G8F3-Tc2fd5IWSEucd8-HZb/exec";
+const WHATSAPP_NUMBER = "919962619121";
 const STORAGE_KEY = "sumangali_enquiry_submitted";
 
 interface FormErrors {
   name?: string;
   number?: string;
-  location?: string;
 }
 
 const GlobalEnquiryPopup = () => {
   const navigate = useNavigate();
+  const { toast } = useToast();
+
   const [isOpen, setIsOpen] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
-  const { toast } = useToast();
 
   const [formData, setFormData] = useState({
     name: "",
     number: "",
-    reference: "Plotza",
     location: "",
-    email: "",
-    message: "",
   });
 
+  // Show popup after 5 seconds
+
   useEffect(() => {
-    // Universal trigger: works for ALL visitors including Google Ads (?gclid),
-    // UTM params, direct visits, and all routes. No URL/query filtering.
-    // Use sessionStorage so the popup re-appears on the next visit/session
-    // (prevents permanent suppression that hides it from returning users).
-    let alreadyShownThisSession = false;
     try {
-      alreadyShownThisSession = sessionStorage.getItem(STORAGE_KEY) === "true";
+      if (sessionStorage.getItem(STORAGE_KEY) === "true") {
+        return;
+      }
     } catch {
-      alreadyShownThisSession = false;
-    }
-    if (alreadyShownThisSession) return;
-
-    let timer: ReturnType<typeof setTimeout>;
-    let fallbackTimer: ReturnType<typeof setTimeout>;
-
-    const schedulePopup = () => {
-      // Show 5 seconds after full page load
-      timer = setTimeout(() => setIsOpen(true), 5000);
-    };
-
-    if (document.readyState === "complete") {
-      schedulePopup();
-    } else {
-      window.addEventListener("load", schedulePopup, { once: true });
-      // Fail-safe: if `load` never fires (slow third-party scripts), force open after 8s
-      fallbackTimer = setTimeout(() => setIsOpen(true), 8000);
+      // Ignore storage errors
     }
 
-    return () => {
-      clearTimeout(timer);
-      clearTimeout(fallbackTimer);
-      window.removeEventListener("load", schedulePopup);
-    };
+    const timer = setTimeout(() => {
+      setIsOpen(true);
+    }, 5000);
+
+    return () => clearTimeout(timer);
   }, []);
 
-  const handleNumberInput = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = e.target.value.replace(/[^0-9]/g, "");
-    setFormData((prev) => ({ ...prev, number: val }));
+  // Mobile number validation
+
+  const handleNumberInput = (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const val = e.target.value
+      .replace(/[^0-9]/g, "")
+      .slice(0, 10);
+
+    setFormData((prev) => ({
+      ...prev,
+      number: val,
+    }));
+
     if (val.length === 10) {
-      setErrors((prev) => ({ ...prev, number: undefined }));
+      setErrors((prev) => ({
+        ...prev,
+        number: undefined,
+      }));
     }
   };
 
@@ -89,236 +87,294 @@ const GlobalEnquiryPopup = () => {
     setIsOpen(false);
   };
 
+  // Validate required fields
+
   const validate = (): boolean => {
     const newErrors: FormErrors = {};
+
     if (!formData.name.trim()) {
       newErrors.name = "Name is required";
     }
-    if (!formData.number.trim()) {
-      newErrors.number = "Phone number is required";
-    } else if (formData.number.length !== 10) {
-      newErrors.number = "Phone number must be exactly 10 digits";
+
+    if (!/^[0-9]{10}$/.test(formData.number)) {
+      newErrors.number =
+        "Enter a valid 10-digit mobile number";
     }
-    if (!formData.location.trim()) {
-      newErrors.location = "Location is required";
-    }
+
     setErrors(newErrors);
+
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  // WhatsApp enquiry
+
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+
     if (!validate()) return;
 
-    setIsSubmitting(true);
+    const message = `🏡 *PLOTZA REDHILLS - NEW ENQUIRY*
+
+*Name:* ${formData.name.trim()}
+*Mobile:* ${formData.number.trim()}
+*Location:* ${formData.location.trim() || "Not provided"}
+*Source:* Website`;
+
+    const whatsappURL =
+      `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+
+    window.open(
+      whatsappURL,
+      "_blank",
+      "noopener,noreferrer"
+    );
+
     try {
-      const payload = {
-        name: formData.name.trim(),
-        number: formData.number.trim(),
-        reference: formData.reference.trim(),
-        location: formData.location.trim(),
-        email: formData.email.trim(),
-        message: formData.message.trim(),
-      };
-
-      await fetch(GOOGLE_SCRIPT_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload),
-        mode: "no-cors",
-      });
-
-      // Fire GTM conversion event for Google Ads + GA4
-      trackFormSubmitSuccess("enquiry_popup", {
-        name: payload.name,
-        phone: payload.number,
-        location: payload.location,
-      });
-
-      try { sessionStorage.setItem(STORAGE_KEY, "true"); } catch { /* ignore */ }
-      setIsSuccess(true);
-
-      setFormData({ name: "", number: "", reference: "Plotza", location: "", email: "", message: "" });
-      setErrors({});
-
-      // Redirect to home page after a short delay so success state is visible
-      setTimeout(() => {
-        setIsOpen(false);
-        navigate("/");
-      }, 1200);
+      sessionStorage.setItem(STORAGE_KEY, "true");
     } catch {
-      toast({
-        title: "❌ Submission Failed",
-        description: "Something went wrong. Please try again.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsSubmitting(false);
+      // Ignore storage errors
     }
+
+    setIsSuccess(true);
+    setErrors({});
+
+    toast({
+      title: "Continue on WhatsApp",
+      description:
+        "Please click Send in WhatsApp to complete your enquiry.",
+    });
+  };
+
+  const handleContinue = () => {
+    setIsOpen(false);
+    setIsSuccess(false);
+    navigate("/");
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={() => {}}>
+    <Dialog
+      open={isOpen}
+      onOpenChange={setIsOpen}
+    >
       <DialogContent
-        className="sm:max-w-md border-none shadow-2xl p-0 overflow-hidden [&>button]:hidden"
+        className="sm:max-w-md border-none shadow-2xl p-0 overflow-hidden max-h-[90vh] overflow-y-auto [&>button]:hidden"
         onPointerDownOutside={(e) => e.preventDefault()}
-        onEscapeKeyDown={(e) => e.preventDefault()}
-        onInteractOutside={(e) => e.preventDefault()}
       >
-        {/* Custom Close Button - always visible */}
-        <button
-          onClick={handleClose}
-          className="absolute top-3 right-3 z-50 bg-white/20 hover:bg-white/40 rounded-full p-1.5 transition-colors"
-          aria-label="Close"
-        >
-          <X className="h-4 w-4 text-primary-foreground" />
-        </button>
+
+        {/* Custom Close Button */}
+
+        <div className="absolute top-3 right-3 z-50">
+          <button
+            type="button"
+            onClick={handleClose}
+            className="bg-white/20 hover:bg-white/40 rounded-full p-1.5 transition-colors"
+            aria-label="Close"
+          >
+            <X className="h-4 w-4 text-primary-foreground" />
+          </button>
+        </div>
 
         {/* Header */}
+
         <div className="bg-gradient-to-br from-primary via-primary to-secondary p-6 text-center">
+
           <img
             src={logo}
             alt="Sathya Elite Properties"
             className="w-16 h-16 rounded-xl mx-auto mb-3 object-contain bg-white/90 p-1"
           />
+
           <DialogHeader className="space-y-1">
-            <DialogTitle className="text-xl font-serif text-primary-foreground">
+
+            <DialogTitle className="text-xl font-serif text-primary-foreground text-center">
               Enquire Now
             </DialogTitle>
-            <DialogDescription className="text-primary-foreground/80 text-sm">
-              Get details about DTCP & RERA approved premium plots
+
+            <DialogDescription className="text-primary-foreground/80 text-sm text-center">
+              Get details about DTCP & RERA approved
+              premium plots in Redhills
             </DialogDescription>
+
           </DialogHeader>
         </div>
 
         {isSuccess ? (
-          <div className="p-8 text-center form-success">
+
+          /* WhatsApp Confirmation */
+
+          <div className="p-6 text-center form-success">
+
             <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
               <CheckCircle className="h-8 w-8 text-primary" />
             </div>
-            <h3 className="font-serif text-xl font-bold text-foreground mb-2">Thank you!</h3>
-            <p className="text-muted-foreground mb-2">Redirecting...</p>
-            <p className="text-xs text-muted-foreground">Our team will contact you soon.</p>
+
+            <h3 className="font-serif text-xl font-bold text-foreground mb-2">
+              Continue on WhatsApp
+            </h3>
+
+            <p className="text-muted-foreground mb-4">
+              Please click Send in WhatsApp to complete
+              your enquiry.
+            </p>
+
+            <Button
+              type="button"
+              variant="hero"
+              className="w-full mb-2"
+              onClick={() => setIsSuccess(false)}
+            >
+              Back to Enquiry
+            </Button>
+
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full"
+              onClick={handleContinue}
+            >
+              Continue to Website
+            </Button>
+
           </div>
+
         ) : (
-          <form id="lead-form" onSubmit={handleSubmit} className="p-5 space-y-3">
+
+          /* Simple Enquiry Form */
+
+          <form
+            id="global-lead-form"
+            onSubmit={handleSubmit}
+            className="p-5 space-y-4"
+          >
+
+            {/* Name */}
+
             <div className="space-y-1.5">
-              <label className="text-xs font-medium flex items-center gap-1.5">
-                <User className="h-3.5 w-3.5 text-primary" /> Name *
+
+              <label
+                htmlFor="popup-name"
+                className="text-sm font-medium flex items-center gap-1.5"
+              >
+                <User className="h-4 w-4 text-primary" />
+                Your Name *
               </label>
+
               <Input
-                placeholder="Enter your full name"
+                id="popup-name"
+                placeholder="Enter your name"
                 value={formData.name}
                 onChange={(e) => {
-                  setFormData({ ...formData, name: e.target.value });
-                  if (e.target.value.trim()) setErrors((p) => ({ ...p, name: undefined }));
+                  setFormData((prev) => ({
+                    ...prev,
+                    name: e.target.value,
+                  }));
+
+                  if (e.target.value.trim()) {
+                    setErrors((prev) => ({
+                      ...prev,
+                      name: undefined,
+                    }));
+                  }
                 }}
-                className={`h-10 border-2 focus:border-primary ${errors.name ? "border-red-500" : ""}`}
+                className={`h-11 border-2 focus:border-primary ${
+                  errors.name ? "border-red-500" : ""
+                }`}
                 maxLength={100}
+                autoComplete="name"
+                required
               />
-              {errors.name && <p className="text-xs text-red-500">{errors.name}</p>}
+
+              {errors.name && (
+                <p className="text-xs text-red-500">
+                  {errors.name}
+                </p>
+              )}
+
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium flex items-center gap-1.5">
-                  <Phone className="h-3.5 w-3.5 text-primary" /> Number *
-                </label>
-                <Input
-                  type="tel"
-                  placeholder="10-digit number"
-                  value={formData.number}
-                  onChange={handleNumberInput}
-                  className={`h-10 border-2 focus:border-primary ${errors.number ? "border-red-500" : ""}`}
-                  maxLength={10}
-                  inputMode="numeric"
-                />
-                {errors.number && <p className="text-xs text-red-500">{errors.number}</p>}
-              </div>
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium flex items-center gap-1.5">
-                  <UserCheck className="h-3.5 w-3.5 text-primary" /> Reference *
-                </label>
-                <Input
-                  placeholder="Reference"
-                  value={formData.reference}
-                  onChange={(e) => setFormData({ ...formData, reference: e.target.value })}
-                  className="h-10 border-2 focus:border-primary"
-                  required
-                  maxLength={100}
-                />
-              </div>
-            </div>
+            {/* Mobile Number */}
 
             <div className="space-y-1.5">
-              <label className="text-xs font-medium flex items-center gap-1.5">
-                <MapPin className="h-3.5 w-3.5 text-primary" /> Location *
+
+              <label
+                htmlFor="popup-number"
+                className="text-sm font-medium flex items-center gap-1.5"
+              >
+                <Phone className="h-4 w-4 text-primary" />
+                Mobile Number *
               </label>
+
               <Input
-                placeholder="Your current location"
+                id="popup-number"
+                type="tel"
+                placeholder="Enter 10-digit mobile number"
+                value={formData.number}
+                onChange={handleNumberInput}
+                className={`h-11 border-2 focus:border-primary ${
+                  errors.number ? "border-red-500" : ""
+                }`}
+                maxLength={10}
+                inputMode="numeric"
+                autoComplete="tel-national"
+                required
+              />
+
+              {errors.number && (
+                <p className="text-xs text-red-500">
+                  {errors.number}
+                </p>
+              )}
+
+            </div>
+
+            {/* Optional Location */}
+
+            <div className="space-y-1.5">
+
+              <label
+                htmlFor="popup-location"
+                className="text-sm font-medium flex items-center gap-1.5"
+              >
+                <MapPin className="h-4 w-4 text-primary" />
+                Location (Optional)
+              </label>
+
+              <Input
+                id="popup-location"
+                placeholder="Enter your location"
                 value={formData.location}
-                onChange={(e) => {
-                  setFormData({ ...formData, location: e.target.value });
-                  if (e.target.value.trim()) setErrors((p) => ({ ...p, location: undefined }));
-                }}
-                className={`h-10 border-2 focus:border-primary ${errors.location ? "border-red-500" : ""}`}
+                onChange={(e) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    location: e.target.value,
+                  }))
+                }
+                className="h-11 border-2 focus:border-primary"
                 maxLength={100}
               />
-              {errors.location && <p className="text-xs text-red-500">{errors.location}</p>}
+
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium flex items-center gap-1.5">
-                <Mail className="h-3.5 w-3.5 text-primary" /> Email
-              </label>
-              <Input
-                type="email"
-                placeholder="Email (optional)"
-                value={formData.email}
-                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                className="h-10 border-2 focus:border-primary"
-                maxLength={255}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium flex items-center gap-1.5">
-                <MessageSquare className="h-3.5 w-3.5 text-primary" /> Message
-              </label>
-              <Textarea
-                placeholder="Any specific requirements? (optional)"
-                value={formData.message}
-                onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                rows={2}
-                maxLength={1000}
-                className="border-2 focus:border-primary"
-              />
-            </div>
+            {/* WhatsApp Button */}
 
             <Button
               type="submit"
-              variant="hero"
-              className="w-full h-12 text-base font-semibold"
-              disabled={isSubmitting}
+              className="w-full h-12 text-base font-semibold bg-[#25D366] hover:bg-[#1DA851] text-white"
             >
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                  Submitting...
-                </>
-              ) : (
-                <>
-                  <Send className="mr-2 h-5 w-5" />
-                  Submit Enquiry
-                </>
-              )}
+              <Send className="mr-2 h-5 w-5" />
+              Enquire on WhatsApp
             </Button>
 
-            <p className="text-[10px] text-center text-muted-foreground">
-              By submitting, you agree to receive property updates via WhatsApp, SMS & Email.
+            <p className="text-[11px] text-center text-muted-foreground">
+              By continuing, you agree to share your
+              details with our team for this property enquiry.
+              Please click Send in WhatsApp.
             </p>
+
           </form>
+
         )}
+
       </DialogContent>
     </Dialog>
   );
