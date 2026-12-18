@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 const contactInfo = [
   { icon: Phone, title: "Phone", value: "9962619121", link: "tel:9962619121" },
   { icon: Mail, title: "Email", value: "sales@sathyaeliteproperties.com", link: "mailto:sales@sathyaeliteproperties.com" },
-  { icon: Globe, title: "Website", value: "www.sathyaeliteproperties.com", link: "https://www.sathyaeliteproperties.com" },
+  { icon: Globe, title: "Website", value: "sathyaeliteproperties.com", link: "https://sathyaeliteproperties.com" },
   { icon: Clock, title: "Working Hours", value: "Mon - Sun: 9:00 AM - 7:00 PM", link: null },
 ];
 
