@@ -58,7 +58,7 @@ const Index = () => {
             Don't Miss Out – Book Your Plot Today!
           </h2>
           <p className="text-white/80 text-base sm:text-lg mb-4 max-w-2xl mx-auto">
-            DTCP & RERA Approved | 100% Clear Title | Starting ₹2299/sqft
+            DTCP & RERA Approved | 100% Clear Title | Starting ₹2300/sqft
           </p>
           <p className="text-white/90 font-semibold mb-8 text-sm sm:text-base">
             📍 Near Bypass Road, Janapanchatram Junction | Only Limited Plots Left

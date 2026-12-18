@@ -89,5 +89,5 @@ export const THEME = {
 
 // 5. PLOTZA PRICING
 
-export const PRICE_DISPLAY = "₹2299/sqft";
-export const PRICE_NUMERIC = 2299;
+export const PRICE_DISPLAY = "₹2300/sqft";
+export const PRICE_NUMERIC = 2300;

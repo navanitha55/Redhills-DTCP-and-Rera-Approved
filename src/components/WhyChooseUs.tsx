@@ -4,7 +4,7 @@ import {
 import { Button } from "@/components/ui/button";
 
 const reasons = [
-  { icon: Shield, title: "DTCP & RERA Approved", description: "All our projects are legally approved with proper documentation" },
+  { icon: Shield, title: "DTCP & RERA Approved", description: "RERA No: TN/AGENT/0203/2025 DTCP No: 227/2024 TNRERA No: TNRERA/2/LO/3053/2025" },
   { icon: FileCheck, title: "Clear Legal Documents", description: "Transparent and hassle-free documentation process" },
   { icon: MapPin, title: "Prime Locations", description: "Properties in high-growth areas with excellent connectivity" },
   { icon: CreditCard, title: "Easy Payment Options", description: "Flexible payment plans with zero hidden charges" },

@@ -57,4 +57,4 @@ export const CORNER_PLOTS: number[] = [
 ];
 
 // 3. ───── PRICING ────────────────────────────────────────────
-export const PRICE_PER_SQFT = 2299;
+export const PRICE_PER_SQFT = 2300;
